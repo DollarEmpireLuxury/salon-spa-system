@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>Luxury Salon & Spa System</title>
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+
+body{
+font-family:Arial;
+background:#111;
+color:white;
+padding:20px;
+}
+
+h1{
+color:#ff69b4;
+}
+
+input{
+padding:10px;
+margin:5px;
+width:150px;
+}
+
+button{
+padding:10px;
+background:#ff69b4;
+border:none;
+color:white;
+cursor:pointer;
+}
+
+table{
+width:100%;
+margin-top:20px;
+border-collapse:collapse;
+}
+
+th,td{
+border:1px solid #444;
+padding:10px;
+text-align:center;
+}
+
+th{
+background:black;
+color:#ff69b4;
+}
+
+.section{
+margin-top:40px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>Luxury Salon & Spa</h1>
+
+<!-- APPOINTMENT BOOKING -->
+
+<div class="section">
+
+<h2>Appointment Booking</h2>
+
+<input id="client" placeholder="Client Name">
+<input id="serviceBooking" placeholder="Service">
+<input id="date" type="date">
+<input id="time" type="time">
+
+<button onclick="bookAppointment()">Book</button>
+
+<table>
+
+<thead>
+<tr>
+<th>Client</th>
+<th>Service</th>
+<th>Date</th>
+<th>Time</th>
+</tr>
+</thead>
+
+<tbody id="appointmentTable"></tbody>
+
+</table>
+
+</div>
+
+
+<!-- SALES DASHBOARD -->
+
+<div class="section">
+
+<h2>Sales Tracker</h2>
+
+<input id="service" placeholder="Service">
+<input id="price" type="number" placeholder="Price ₦">
+<input id="quantity" type="number" placeholder="Quantity">
+
+<button onclick="addSale()">Add Sale</button>
+
+<table>
+
+<thead>
+<tr>
+<th>Date</th>
+<th>Service</th>
+<th>Price</th>
+<th>Quantity</th>
+<th>Total</th>
+</tr>
+</thead>
+
+<tbody id="salesTable"></tbody>
+
+</table>
+
+<h3>Total Revenue: ₦<span id="totalSales">0</span></h3>
+
+</div>
+
+
+<script>
+
+/* SALES SYSTEM */
+
+let sales = JSON.parse(localStorage.getItem("sales")) || [];
+
+function saveSales(){
+localStorage.setItem("sales", JSON.stringify(sales));
+displaySales();
+}
+
+function addSale(){
+
+let service = document.getElementById("service").value;
+let price = Number(document.getElementById("price").value);
+let quantity = Number(document.getElementById("quantity").value);
+
+let total = price * quantity;
+let date = new Date().toLocaleDateString();
+
+sales.push({date,service,price,quantity,total});
+
+saveSales();
+
+}
+
+function displaySales(){
+
+let table = document.getElementById("salesTable");
+table.innerHTML="";
+
+let totalSales = 0;
+
+sales.forEach((sale)=>{
+
+totalSales += sale.total;
+
+table.innerHTML += `
+<tr>
+<td>${sale.date}</td>
+<td>${sale.service}</td>
+<td>₦${sale.price}</td>
+<td>${sale.quantity}</td>
+<td>₦${sale.total}</td>
+</tr>
+`;
+
+});
+
+document.getElementById("totalSales").innerText = totalSales;
+
+}
+
+displaySales();
+
+
+/* APPOINTMENT SYSTEM */
+
+let appointments = JSON.parse(localStorage.getItem("appointments")) || [];
+
+function saveAppointments(){
+localStorage.setItem("appointments", JSON.stringify(appointments));
+displayAppointments();
+}
+
+function bookAppointment(){
+
+let client = document.getElementById("client").value;
+let service = document.getElementById("serviceBooking").value;
+let date = document.getElementById("date").value;
+let time = document.getElementById("time").value;
+
+appointments.push({client,service,date,time});
+
+saveAppointments();
+
+}
+
+function displayAppointments(){
+
+let table = document.getElementById("appointmentTable");
+table.innerHTML="";
+
+appointments.forEach((a)=>{
+
+table.innerHTML += `
+<tr>
+<td>${a.client}</td>
+<td>${a.service}</td>
+<td>${a.date}</td>
+<td>${a.time}</td>
+</tr>
+`;
+
+});
+
+}
+
+displayAppointments();
+
+</script>
+
+</body>
+</html>
